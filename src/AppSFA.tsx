@@ -4,7 +4,8 @@ import { Web3Auth } from '@web3auth/single-factor-auth';
 import { EthereumPrivateKeyProvider } from '@web3auth/ethereum-provider';
 import { CHAIN_NAMESPACES } from '@web3auth/base';
 import { useEffect, useState } from 'react';
-import { ethers } from 'ethers';
+import { createWalletClient, custom, verifyMessage } from 'viem';
+import { sepolia } from 'viem/chains';
 
 const clientId = import.meta.env.WEB3AUTH_CLIENT_ID;
 if (!clientId) {
@@ -170,9 +171,12 @@ const App = () => {
 
       // Get address
       if (web3auth.provider) {
-        const ethersProvider = new ethers.BrowserProvider(web3auth.provider);
-        const signer = await ethersProvider.getSigner();
-        const userAddress = await signer.getAddress();
+        const walletClient = createWalletClient({
+          chain: sepolia,
+          transport: custom(web3auth.provider),
+        });
+        const addresses = await walletClient.getAddresses();
+        const userAddress = addresses[0];
         setAddress(userAddress);
         setStep('connected');
         console.log('Connected! Address:', userAddress);
@@ -192,20 +196,32 @@ const App = () => {
       }
 
       const message = 'Hello from Web3Auth!';
-      const ethersProvider = new ethers.BrowserProvider(web3auth.provider);
-      const signer = await ethersProvider.getSigner();
+      const walletClient = createWalletClient({
+        chain: sepolia,
+        transport: custom(web3auth.provider),
+      });
+
+      const addresses = await walletClient.getAddresses();
+      const account = addresses[0];
 
       // Sign the message
-      const sig = await signer.signMessage(message);
+      const sig = await walletClient.signMessage({
+        account,
+        message,
+      });
       setSignature(sig);
       console.log('Signature:', sig);
 
       // Verify the signature
-      const recoveredAddress = ethers.verifyMessage(message, sig);
-      setSignatureVerified(recoveredAddress);
+      const recoveredAddress = await verifyMessage({
+        address: account,
+        message,
+        signature: sig,
+      });
+      setSignatureVerified(account);
       console.log('Recovered address:', recoveredAddress);
       console.log('Current address:', address);
-      console.log('Match:', recoveredAddress.toLowerCase() === address.toLowerCase());
+      console.log('Match:', recoveredAddress);
     } catch (err) {
       console.error('Sign message error:', err);
       setError(err instanceof Error ? err.message : 'Failed to sign message');

@@ -1,10 +1,10 @@
-import { FormEvent } from 'react';
+import type { FormEvent } from 'react';
 import {
   useWaitForTransactionReceipt,
   useSendTransaction,
   BaseError,
 } from 'wagmi';
-import { Hex, parseEther } from 'viem';
+import { parseEther, type Hex } from 'viem';
 
 export function SendTransaction() {
   const {

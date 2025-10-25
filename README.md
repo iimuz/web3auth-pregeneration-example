@@ -6,7 +6,8 @@ Web3Auth の pre-generation API と Single Factor Auth SDK で一致するアド
 
 ## 環境設定
 
-`.env.example` を `.env` に変更して、 Web3Auth から必要なパラメータを設定してください。
+- `.env.example` を `.env` に変更して、 Web3Auth から必要なパラメータを設定してください。
+- web3auth の project settings -> domains から whitelist で `http://localhost:3000` を追加してください。
 
 ## Pre-generation API の実行
 

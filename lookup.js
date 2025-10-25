@@ -25,7 +25,9 @@ if (!verifierId) {
 
 if (!CLIENT_ID || !VERIFIER_NAME) {
   console.error('Error: Missing required environment variables');
-  console.log('Please set WEB3AUTH_CLIENT_ID and WEB3AUTH_VERIFIER_NAME in .env file');
+  console.log(
+    'Please set WEB3AUTH_CLIENT_ID and WEB3AUTH_VERIFIER_NAME in .env file',
+  );
   process.exit(1);
 }
 
@@ -64,7 +66,6 @@ async function lookupWalletAddress() {
     if (data.evmAddress) {
       console.log(`📍 EOA Wallet Address: ${data.evmAddress}`);
     }
-
   } catch (error) {
     console.error('❌ Error fetching wallet address:', error.message);
     process.exit(1);

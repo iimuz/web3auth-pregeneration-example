@@ -36,7 +36,6 @@ export const CodeStep = ({
       };
 
       console.log('Verify payload:', payload);
-
       const response = await fetch(
         'https://api.web3auth.io/passwordless-service/api/v3/auth/passwordless/verify',
         {
@@ -47,21 +46,16 @@ export const CodeStep = ({
           body: JSON.stringify(payload),
         },
       );
-
       const data = await response.json();
       console.log('Verify response:', data);
-
       if (!response.ok || !data.success) {
         const errorMsg = data.error || data.message || JSON.stringify(data);
         throw new Error(`Invalid verification code: ${errorMsg}`);
       }
 
       const token = data.id_token;
-
-      // Decode JWT to get the correct verifier ID
       const jwtPayload = JSON.parse(atob(token.split('.')[1]));
       console.log('JWT payload:', jwtPayload);
-
       const verifierId = jwtPayload.email || email;
       console.log('Using verifierId:', verifierId);
 
@@ -71,8 +65,6 @@ export const CodeStep = ({
         verifierId: verifierId,
         idToken: token,
       });
-
-      // Get address
       if (web3auth.provider) {
         const walletClient = createWalletClient({
           chain: sepolia,

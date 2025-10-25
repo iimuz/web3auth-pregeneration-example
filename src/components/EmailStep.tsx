@@ -25,7 +25,6 @@ export const EmailStep = ({ onSuccess }: EmailStepProps) => {
       };
 
       console.log('Sending payload:', payload);
-
       const response = await fetch(
         'https://api.web3auth.io/passwordless-service/api/v3/auth/passwordless/start',
         {
@@ -36,17 +35,14 @@ export const EmailStep = ({ onSuccess }: EmailStepProps) => {
           body: JSON.stringify(payload),
         },
       );
-
       const data = await response.json();
       console.log('Response:', data);
-
       if (!response.ok || !data.success) {
         const errorMsg = data.error || data.message || JSON.stringify(data);
         throw new Error(`Failed to send verification code: ${errorMsg}`);
       }
 
       const trackingId = data.data?.trackingId || '';
-      console.log('Verification code sent');
       onSuccess(email, trackingId);
     } catch (err) {
       console.error('Send verification error:', err);

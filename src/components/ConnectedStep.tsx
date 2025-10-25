@@ -27,8 +27,6 @@ export const ConnectedStep = ({
       if (!web3auth.provider) {
         throw new Error('Provider not available');
       }
-
-      const message = 'Hello from Web3Auth!';
       const walletClient = createWalletClient({
         chain: sepolia,
         transport: custom(web3auth.provider),
@@ -36,7 +34,7 @@ export const ConnectedStep = ({
 
       const addresses = await walletClient.getAddresses();
       const account = addresses[0];
-
+      const message = 'Hello from Web3Auth!';
       const sig = await walletClient.signMessage({
         account,
         message,

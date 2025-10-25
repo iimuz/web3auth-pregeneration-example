@@ -43,6 +43,8 @@ const App = () => {
   const [error, setError] = useState('');
   const [idToken, setIdToken] = useState('');
   const [trackingId, setTrackingId] = useState('');
+  const [signature, setSignature] = useState('');
+  const [signatureVerified, setSignatureVerified] = useState<string | null>(null);
 
   useEffect(() => {
     const init = async () => {
@@ -183,12 +185,41 @@ const App = () => {
     }
   };
 
+  const signMessage = async () => {
+    try {
+      if (!web3auth.provider) {
+        throw new Error('Provider not available');
+      }
+
+      const message = 'Hello from Web3Auth!';
+      const ethersProvider = new ethers.BrowserProvider(web3auth.provider);
+      const signer = await ethersProvider.getSigner();
+
+      // Sign the message
+      const sig = await signer.signMessage(message);
+      setSignature(sig);
+      console.log('Signature:', sig);
+
+      // Verify the signature
+      const recoveredAddress = ethers.verifyMessage(message, sig);
+      setSignatureVerified(recoveredAddress);
+      console.log('Recovered address:', recoveredAddress);
+      console.log('Current address:', address);
+      console.log('Match:', recoveredAddress.toLowerCase() === address.toLowerCase());
+    } catch (err) {
+      console.error('Sign message error:', err);
+      setError(err instanceof Error ? err.message : 'Failed to sign message');
+    }
+  };
+
   const logout = async () => {
     await web3auth.logout();
     setAddress('');
     setEmail('');
     setVerificationCode('');
     setIdToken('');
+    setSignature('');
+    setSignatureVerified(null);
     setStep('email');
     console.log('Logged out');
   };
@@ -214,6 +245,31 @@ const App = () => {
             <h3>Email</h3>
             <p>{email}</p>
           </div>
+          <button onClick={signMessage} className="card">
+            Sign Message
+          </button>
+          {signature && (
+            <div>
+              <h3>Signature</h3>
+              <p style={{ wordBreak: 'break-all', fontSize: '12px' }}>
+                {signature}
+              </p>
+            </div>
+          )}
+          {signatureVerified && (
+            <div>
+              <h3>Signature Verification</h3>
+              <p style={{ wordBreak: 'break-all' }}>
+                Recovered Address: {signatureVerified}
+              </p>
+              <p>
+                Match:{' '}
+                {signatureVerified.toLowerCase() === address.toLowerCase()
+                  ? '✅ Verified'
+                  : '❌ Mismatch'}
+              </p>
+            </div>
+          )}
           <button onClick={logout} className="card">
             Logout
           </button>

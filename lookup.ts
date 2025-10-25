@@ -1,25 +1,33 @@
-#!/usr/bin/env node
+#!/usr/bin/env tsx
 
 /**
  * Web3Auth Pre-generation API Lookup Script
  *
- * Usage: node lookup.js <email_or_user_id>
+ * Usage: npx tsx lookup.ts <email_or_user_id>
  *
  * This script calls the Web3Auth Lookup API to retrieve a pre-generated
  * wallet address for a given user identifier.
  */
 
+/**
+ * Web3Auth Lookup API response interface
+ */
+interface LookupResponse {
+  evmAddress?: string;
+  [key: string]: unknown;
+}
+
 // Get configuration from environment variables
-const CLIENT_ID = process.env.WEB3AUTH_CLIENT_ID;
-const VERIFIER_NAME = process.env.WEB3AUTH_VERIFIER_NAME;
-const NETWORK = process.env.WEB3AUTH_NETWORK || 'sapphire_devnet';
+const CLIENT_ID: string | undefined = process.env.WEB3AUTH_CLIENT_ID;
+const VERIFIER_NAME: string | undefined = process.env.WEB3AUTH_VERIFIER_NAME;
+const NETWORK: string = process.env.WEB3AUTH_NETWORK || 'sapphire_devnet';
 
 // Get user identifier from command line arguments
-const verifierId = process.argv[2];
+const verifierId: string | undefined = process.argv[2];
 
 if (!verifierId) {
   console.error('Error: Please provide a user identifier (email or user ID)');
-  console.log('Usage: node lookup.js <email_or_user_id>');
+  console.log('Usage: npx tsx lookup.ts <email_or_user_id>');
   process.exit(1);
 }
 
@@ -31,7 +39,7 @@ if (!CLIENT_ID || !VERIFIER_NAME) {
   process.exit(1);
 }
 
-async function lookupWalletAddress() {
+async function lookupWalletAddress(): Promise<void> {
   try {
     // Construct the Lookup API URL
     const url = new URL('https://lookup.web3auth.io/lookup');
@@ -53,7 +61,7 @@ async function lookupWalletAddress() {
       throw new Error(`HTTP error! status: ${response.status}`);
     }
 
-    const data = await response.json();
+    const data: LookupResponse = await response.json();
 
     // Display the results
     console.log('✅ Wallet address retrieved successfully!');
@@ -67,7 +75,10 @@ async function lookupWalletAddress() {
       console.log(`📍 EOA Wallet Address: ${data.evmAddress}`);
     }
   } catch (error) {
-    console.error('❌ Error fetching wallet address:', error.message);
+    console.error(
+      '❌ Error fetching wallet address:',
+      error instanceof Error ? error.message : String(error),
+    );
     process.exit(1);
   }
 }

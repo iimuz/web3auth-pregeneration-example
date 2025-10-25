@@ -43,10 +43,10 @@ async function lookupWalletAddress(): Promise<void> {
   try {
     // Construct the Lookup API URL
     const url = new URL('https://lookup.web3auth.io/lookup');
-    url.searchParams.append('verifier', VERIFIER_NAME);
-    url.searchParams.append('verifierId', verifierId);
+    url.searchParams.append('verifier', VERIFIER_NAME!);
+    url.searchParams.append('verifierId', verifierId!);
     url.searchParams.append('web3AuthNetwork', NETWORK);
-    url.searchParams.append('clientId', CLIENT_ID);
+    url.searchParams.append('clientId', CLIENT_ID!);
 
     console.log('Fetching wallet address...');
     console.log(`Verifier: ${VERIFIER_NAME}`);

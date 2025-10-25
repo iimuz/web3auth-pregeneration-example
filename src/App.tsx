@@ -1,69 +1,75 @@
 import './App.css';
 
-import { useWeb3Auth } from './hooks/useWeb3Auth';
-import { EmailForm } from './components/EmailForm';
-import { CodeForm } from './components/CodeForm';
-import { ConnectedView } from './components/ConnectedView';
+import { useEffect, useState } from 'react';
+import { web3auth } from './config/web3auth';
+import { EmailStep } from './components/EmailStep';
+import { CodeStep } from './components/CodeStep';
+import { ConnectedStep } from './components/ConnectedStep';
+
+type Step = 'email' | 'code' | 'connected';
 
 const App = () => {
-  const {
-    email,
-    setEmail,
-    verificationCode,
-    setVerificationCode,
-    address,
-    loading,
-    step,
-    setStep,
-    error,
-    idToken,
-    signature,
-    signatureVerified,
-    sendVerificationCode,
-    verifyCode,
-    signMessage,
-    logout,
-    uiConsole,
-  } = useWeb3Auth();
+  const [step, setStep] = useState<Step>('email');
+  const [email, setEmail] = useState('');
+  const [trackingId, setTrackingId] = useState('');
+  const [address, setAddress] = useState('');
+  const [idToken, setIdToken] = useState('');
+
+  useEffect(() => {
+    const init = async () => {
+      try {
+        await web3auth.init();
+        console.log('Web3Auth initialized');
+      } catch (error) {
+        console.error('Init error:', error);
+      }
+    };
+    init();
+  }, []);
+
+  const handleEmailSuccess = (emailValue: string, trackingIdValue: string) => {
+    setEmail(emailValue);
+    setTrackingId(trackingIdValue);
+    setStep('code');
+  };
+
+  const handleCodeSuccess = (addressValue: string, token: string) => {
+    setAddress(addressValue);
+    setIdToken(token);
+    setStep('connected');
+  };
+
+  const handleLogout = () => {
+    setEmail('');
+    setTrackingId('');
+    setAddress('');
+    setIdToken('');
+    setStep('email');
+  };
 
   if (step === 'connected') {
     return (
-      <ConnectedView
+      <ConnectedStep
         address={address}
         email={email}
-        signature={signature}
-        signatureVerified={signatureVerified}
         idToken={idToken}
-        onSignMessage={signMessage}
-        onLogout={logout}
-        uiConsole={uiConsole}
+        onLogout={handleLogout}
       />
     );
   }
 
   if (step === 'code') {
     return (
-      <CodeForm
+      <CodeStep
         email={email}
-        verificationCode={verificationCode}
-        setVerificationCode={setVerificationCode}
-        loading={loading}
-        error={error}
-        onVerifyCode={verifyCode}
+        trackingId={trackingId}
+        onSuccess={handleCodeSuccess}
         onBack={() => setStep('email')}
       />
     );
   }
 
-  return (
-    <EmailForm
-      email={email}
-      setEmail={setEmail}
-      loading={loading}
-      error={error}
-      onSendCode={sendVerificationCode}
-    />
-  );
+  return <EmailStep onSuccess={handleEmailSuccess} />;
 };
 
 export default App;
